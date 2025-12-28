@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fault-Tolerant Data Processing System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: #6c757d;
+            margin-left: 10px;
+        }
+
+        .result {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .result.duplicate {
+            background: #fff3cd;
+            border-color: #ffeaa7;
+            color: #856404;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        .event-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .event-item {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .event-item.failed {
+            border-left-color: #dc3545;
+        }
+
+        .event-item.duplicate {
+            border-left-color: #ffc107;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group input {
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔒 Fault-Tolerant Data Processing System</h1>
+
+        <!-- Manual Event Submission -->
+        <div class="card">
+            <h2>Manual Event Submission</h2>
+            <form id="eventForm">
+                <div class="form-group">
+                    <label for="jsonInput">Raw Event JSON:</label>
+                    <textarea id="jsonInput" placeholder='{"source": "client_A", "payload": {"metric": "value", "amount": "1200", "timestamp": "2024/01/01"}}'>{
+  "source": "client_A",
+  "payload": {
+    "metric": "value",
+    "amount": "1200",
+    "timestamp": "2024/01/01"
+  }
+}</textarea>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="simulateFail">
+                    <label for="simulateFail">Simulate Failure (50% chance of DB write failure)</label>
+                </div>
+                <button type="submit">Submit Event</button>
+                <div id="submitResult" class="result" style="display: none;"></div>
+            </form>
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="card">
+            <h2>Statistics Overview</h2>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <h3 id="statTotal">0</h3>
+                    <p>Total Processed</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="statFailed">0</h3>
+                    <p>Failed Events</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="statDuplicates">0</h3>
+                    <p>Duplicates Detected</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="statUnique">0</h3>
+                    <p>Unique Events</p>
+                </div>
+            </div>
+            <button onclick="loadStats()">Refresh Stats</button>
+        </div>
+
+        <!-- Aggregates -->
+        <div class="card">
+            <h2>Aggregated Results</h2>
+            <div class="filter-group">
+                <input type="text" id="filterClient" placeholder="Filter by client (e.g., client_A)">
+                <input type="date" id="filterStart" placeholder="Start date">
+                <input type="date" id="filterEnd" placeholder="End date">
+                <button onclick="loadAggregates()">Apply Filters</button>
+                <button class="secondary" onclick="clearFilters()">Clear</button>
+            </div>
+            <div id="aggregatesResult" class="result"></div>
+        </div>
+
+        <!-- Events Viewer -->
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('processed')">Processed Events</button>
+                <button class="tab" onclick="switchTab('failed')">Failed Events</button>
+                <button class="tab" onclick="switchTab('raw')">Raw Events</button>
+            </div>
+
+            <div id="processedTab" class="tab-content active">
+                <h2>Successfully Processed Events</h2>
+                <div id="processedEvents" class="event-list"></div>
+            </div>
+
+            <div id="failedTab" class="tab-content">
+                <h2>Failed Events</h2>
+                <div id="failedEvents" class="event-list"></div>
+            </div>
+
+            <div id="rawTab" class="tab-content">
+                <h2>Raw Events (All Received)</h2>
+                <div id="rawEvents" class="event-list"></div>
+            </div>
+
+            <button onclick="loadEvents()" style="margin-top: 15px;">Refresh Events</button>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            loadEvents();
+        }
+
+        // Submit event form
+        document.getElementById('eventForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const jsonInput = document.getElementById('jsonInput').value;
+            const simulateFail = document.getElementById('simulateFail').checked;
+            const resultDiv = document.getElementById('submitResult');
+
+            try {
+                const json = JSON.parse(jsonInput);
+                const url = '/api/events' + (simulateFail ? '?simulateFailure=true' : '');
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(json)
+                });
+
+                const data = await response.json();
+                resultDiv.style.display = 'block';
+                
+                if (data.success) {
+                    if (data.isDuplicate) {
+                        resultDiv.className = 'result duplicate';
+                        resultDiv.textContent = '✅ ' + data.message + '\n\n' + JSON.stringify(data.normalized, null, 2);
+                    } else {
+                        resultDiv.className = 'result success';
+                        resultDiv.textContent = '✅ ' + data.message + '\n\n' + JSON.stringify(data.normalized, null, 2);
+                    }
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = '❌ ' + data.message + '\n\nError: ' + data.error;
+                }
+
+                // Refresh all views
+                loadStats();
+                loadAggregates();
+                loadEvents();
+            } catch (err) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.textContent = '❌ Invalid JSON: ' + err.message;
+            }
+        });
+
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                document.getElementById('statTotal').textContent = data.totalProcessed;
+                document.getElementById('statFailed').textContent = data.totalFailed;
+                document.getElementById('statDuplicates').textContent = data.duplicates;
+                document.getElementById('statUnique').textContent = data.uniqueEvents;
+            } catch (err) {
+                console.error('Error loading stats:', err);
+            }
+        }
+
+        // Load aggregates
+        async function loadAggregates() {
+            try {
+                const client = document.getElementById('filterClient').value;
+                const start = document.getElementById('filterStart').value;
+                const end = document.getElementById('filterEnd').value;
+
+                let url = '/api/aggregates?';
+                if (client) url += `client=${encodeURIComponent(client)}&`;
+                if (start) url += `start=${start}&`;
+                if (end) url += `end=${end}&`;
+
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                document.getElementById('aggregatesResult').textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                document.getElementById('aggregatesResult').textContent = 'Error: ' + err.message;
+            }
+        }
+
+        // Clear filters
+        function clearFilters() {
+            document.getElementById('filterClient').value = '';
+            document.getElementById('filterStart').value = '';
+            document.getElementById('filterEnd').value = '';
+            loadAggregates();
+        }
+
+        // Load events
+        async function loadEvents() {
+            try {
+                // Load processed events
+                const processedResponse = await fetch('/api/events');
+                const processedData = await processedResponse.json();
+                
+                const processedDiv = document.getElementById('processedEvents');
+                if (processedData.events.length === 0) {
+                    processedDiv.innerHTML = '<p>No processed events yet.</p>';
+                } else {
+                    processedDiv.innerHTML = processedData.events.map(e => `
+                        <div class="event-item">
+                            <strong>Client:</strong> ${e.client_id}<br>
+                            <strong>Metric:</strong> ${e.metric || 'N/A'}<br>
+                            <strong>Amount:</strong> ${e.amount}<br>
+                            <strong>Timestamp:</strong> ${e.timestamp}<br>
+                            <small>Processed: ${e.processed_at}</small>
+                        </div>
+                    `).join('');
+                }
+
+                // Load failed events
+                const failedResponse = await fetch('/api/events/failed');
+                const failedData = await failedResponse.json();
+                
+                const failedDiv = document.getElementById('failedEvents');
+                if (failedData.events.length === 0) {
+                    failedDiv.innerHTML = '<p>No failed events.</p>';
+                } else {
+                    failedDiv.innerHTML = failedData.events.map(e => `
+                        <div class="event-item failed">
+                            <strong>Error:</strong> ${e.error}<br>
+                            <strong>Failed At:</strong> ${e.failed_at}<br>
+                            <details>
+                                <summary>Raw Event</summary>
+                                <pre>${JSON.stringify(e.raw_event, null, 2)}</pre>
+                            </details>
+                        </div>
+                    `).join('');
+                }
+
+                // Load raw events
+                const rawResponse = await fetch('/api/events/raw');
+                const rawData = await rawResponse.json();
+                
+                const rawDiv = document.getElementById('rawEvents');
+                if (rawData.events.length === 0) {
+                    rawDiv.innerHTML = '<p>No raw events yet.</p>';
+                } else {
+                    rawDiv.innerHTML = rawData.events.map((e, i) => `
+                        <div class="event-item">
+                            <strong>Event #${i + 1}</strong><br>
+                            <strong>Received:</strong> ${e.received_at}<br>
+                            <pre>${JSON.stringify(e, null, 2)}</pre>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error('Error loading events:', err);
+            }
+        }
+
+        // Initial load
+        loadStats();
+        loadAggregates();
+        loadEvents();
+
+        // Auto-refresh every 5 seconds
+        setInterval(() => {
+            loadStats();
+            loadEvents();
+        }, 5000);
+    </script>
+</body>
+</html>
+

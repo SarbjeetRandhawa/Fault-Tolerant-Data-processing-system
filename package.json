@@ -1,0 +1,16 @@
+{
+  "name": "fault-tolerant-data-processing",
+  "version": "1.0.0",
+  "description": "Fault-tolerant data ingestion and processing system",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["data-processing", "ingestion", "fault-tolerant"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
+
